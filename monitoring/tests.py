@@ -369,6 +369,13 @@ class MonitoringViewsTest(TestCase):
         response = self.client.get(reverse('monitoring:production_list'))
         self.assertEqual(response.status_code, 200)
 
+    def test_pump_list_hides_page_title(self):
+        response = self.client.get(reverse('monitoring:pump_list'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, '<h1 class="page-title">', html=True)
+        self.assertNotContains(response, 'Pump & UV Monitoring')
+
     @patch('iot.firebase_client.write_path')
     def test_operator_can_save_thresholds_and_sync_firebase(self, write_path):
         response = self.client.post(reverse('monitoring:threshold_settings'), {
