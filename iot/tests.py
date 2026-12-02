@@ -389,7 +389,9 @@ class IoTAPITest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['demo_mode'])
-        self.assertContains(response, 'id="liveModeLabel">Live</div>')
+        self.assertNotContains(response, 'id="liveModeLabel"')
+        self.assertContains(response, 'Devices')
+        self.assertContains(response, 'Online')
         self.assertNotContains(response, 'Local demo active')
         self.assertNotContains(response, 'Synthetic readings from the local database')
         self.assertNotContains(response, 'Last sync')

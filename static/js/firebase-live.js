@@ -8,7 +8,6 @@
 
   const snapshotEl = document.getElementById('liveSnapshot');
   const badgeEl = document.getElementById('liveBadge');
-  const modeEl = document.getElementById('liveModeLabel');
   const phEl = document.getElementById('livePh');
   const tdsEl = document.getElementById('liveTds');
   const turbidityEl = document.getElementById('liveTurbidity');
@@ -117,7 +116,6 @@
       const data = await res.json();
       render(data);
       const waterReading = data.readings && data.readings.water_quality;
-      if (modeEl) modeEl.textContent = 'Live';
       if (data.demo_mode) {
         setBadge('Live', 'bg-success');
       } else if (data.firebase_error || (waterReading && !waterReading.live)) {
@@ -133,7 +131,6 @@
     }
   }
 
-  if (modeEl) modeEl.textContent = 'Live';
   pollLatest();
   window.setInterval(pollLatest, 5000);
 })();
