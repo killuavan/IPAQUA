@@ -11,6 +11,7 @@ from .models import MonthlyRainPrediction, WeatherSnapshot
 from .services import (
     dashboard_context,
     ensure_auto_monthly_prediction,
+    next_month_target,
     run_monthly_rain_prediction,
     train_all_ml_models,
 )
@@ -49,6 +50,14 @@ def prediction_dashboard(request):
 def run_monthly(request):
     """Manual predict next month only (e.g. July now → August only)."""
     try:
+        target = next_month_target()
+        if MonthlyRainPrediction.objects.filter(
+            year=target['year'],
+            month=target['month'],
+        ).exists():
+            messages.info(request, f'{target["month_label"]} already has a prediction.')
+            return redirect('predictions:dashboard')
+
         pred = run_monthly_rain_prediction(
             user=request.user,
             force_next_month_only=True,

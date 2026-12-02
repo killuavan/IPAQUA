@@ -112,6 +112,8 @@ python manage.py import_monthly_rain_history
 
 The import adds only months that do not already have a prediction and does not
 assign records to user accounts.
+Automatic predictions also skip months that already have a saved result; use
+`python manage.py auto_predict_monthly --force` to recalculate and replace it.
 
 ### 7. Start development server
 

@@ -355,22 +355,19 @@ def next_day_target(ref=None) -> dict[str, Any]:
 
 def ensure_auto_monthly_prediction(user=None) -> Optional[MonthlyRainPrediction]:
     """
-    Auto-predict next month once per calendar day.
+    Auto-predict the next month only if it has no saved prediction.
 
-    If a prediction for the target next month was already created today,
-    do nothing. Otherwise run ML and save a new MonthlyRainPrediction.
+    A saved prediction for the target month prevents another automatic run.
     """
     if not getattr(settings, 'PREDICTION_AUTO_MONTHLY', True):
         return None
 
     target = next_month_target()
-    today = timezone.localtime().date()
-    already_today = MonthlyRainPrediction.objects.filter(
+    already_predicted = MonthlyRainPrediction.objects.filter(
         year=target['year'],
         month=target['month'],
-        created_at__date=today,
     ).exists()
-    if already_today:
+    if already_predicted:
         return None
 
     # Need at least the monthly rain model for a meaningful auto run
@@ -391,9 +388,10 @@ def run_monthly_rain_prediction(
     user=None,
     force_next_month_only: bool = True,
     auto: bool = False,
+    replace_existing: bool = False,
 ) -> MonthlyRainPrediction:
     """
-    Predict rainfall for one month and save.
+    Predict rainfall for one month and save at most one row for that month.
 
     By default only the *next* calendar month is allowed
     (e.g. July now → predict August only).
@@ -406,27 +404,34 @@ def run_monthly_rain_prediction(
         year = int(year or target['year'])
         month = int(month or target['month'])
 
+    existing = MonthlyRainPrediction.objects.filter(
+        year=year,
+        month=month,
+    ).order_by('-created_at', '-pk').first()
+    if existing is not None and not replace_existing:
+        return existing
+
     result = predict_monthly_rain(year, month)
-    return MonthlyRainPrediction.objects.create(
-        year=result['year'],
-        month=result['month'],
-        location_name=result['location_name'],
-        latitude=result['latitude'],
-        longitude=result['longitude'],
-        climate_normal_mm=result['climate_normal_mm'],
-        predicted_total_mm=result['predicted_total_mm'],
-        predicted_rainy_days=result['predicted_rainy_days'],
-        rain_level=result['rain_level'],
-        will_be_rainy_month=result['will_be_rainy_month'],
-        spring_dirt_probability_pct=result.get('spring_dirt_probability_pct', 0.0),
-        spring_dirt_risk_level=result.get('spring_dirt_risk_level', 'LOW'),
-        predicted_dirty_spring=result.get('predicted_dirty_spring', False),
-        dirt_reasons=result.get('dirt_reasons') or [],
-        method=result['method'],
-        summary=result['summary'],
-        recommendations=result['recommendations'],
-        level_probabilities=result['level_probabilities_pct'],
-        details={
+    values = {
+        'year': result['year'],
+        'month': result['month'],
+        'location_name': result['location_name'],
+        'latitude': result['latitude'],
+        'longitude': result['longitude'],
+        'climate_normal_mm': result['climate_normal_mm'],
+        'predicted_total_mm': result['predicted_total_mm'],
+        'predicted_rainy_days': result['predicted_rainy_days'],
+        'rain_level': result['rain_level'],
+        'will_be_rainy_month': result['will_be_rainy_month'],
+        'spring_dirt_probability_pct': result.get('spring_dirt_probability_pct', 0.0),
+        'spring_dirt_risk_level': result.get('spring_dirt_risk_level', 'LOW'),
+        'predicted_dirty_spring': result.get('predicted_dirty_spring', False),
+        'dirt_reasons': result.get('dirt_reasons') or [],
+        'method': result['method'],
+        'summary': result['summary'],
+        'recommendations': result['recommendations'],
+        'level_probabilities': result['level_probabilities_pct'],
+        'details': {
             'climate_info': result['climate_info'],
             'features': result['features'],
             'dirt_method': result.get('dirt_method'),
@@ -434,6 +439,21 @@ def run_monthly_rain_prediction(
             'auto': bool(auto),
             'trigger': 'auto' if auto else 'manual',
         },
+    }
+    if existing is not None:
+        for field, value in values.items():
+            setattr(existing, field, value)
+        existing.created_at = timezone.now()
+        if getattr(user, 'is_authenticated', False):
+            existing.created_by = user
+        update_fields = [*values, 'created_at']
+        if getattr(user, 'is_authenticated', False):
+            update_fields.append('created_by')
+        existing.save(update_fields=update_fields)
+        return existing
+
+    return MonthlyRainPrediction.objects.create(
+        **values,
         created_by=user if getattr(user, 'is_authenticated', False) else None,
     )
 
