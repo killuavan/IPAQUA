@@ -1,4 +1,6 @@
 """Water quality, tank, pump, and production views."""
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -18,6 +20,8 @@ from .models import (
     MonitoringThreshold, Pump, WarningLevel,
     WaterProduction, WaterQuality, WaterTank,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _sync_thresholds_from_firebase():
@@ -140,10 +144,7 @@ def threshold_settings(request):
             write_path('config/thresholds', thresholds.as_dict())
             messages.success(request, 'Thresholds saved and synchronized to Firebase.')
         except Exception as exc:
-            messages.warning(
-                request,
-                f'Thresholds saved locally, but Firebase sync failed: {exc}',
-            )
+            logger.warning('Thresholds saved locally, but Firebase sync failed: %s', exc)
         return redirect('monitoring:threshold_settings')
     return render(request, 'monitoring/threshold_settings.html', {
         'form': form,

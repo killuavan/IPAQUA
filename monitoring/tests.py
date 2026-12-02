@@ -390,6 +390,40 @@ class MonitoringViewsTest(TestCase):
         self.assertEqual(MonitoringThreshold.objects.get().tds_normal_max, 250)
         write_path.assert_called_once()
 
+    @patch('monitoring.views.messages.warning')
+    @patch(
+        'iot.firebase_client.write_path',
+        side_effect=RuntimeError('Firebase is not configured'),
+    )
+    def test_threshold_sync_failure_is_logged_not_shown(
+        self, write_path, warning_message,
+    ):
+        with self.assertLogs('monitoring.views', level='WARNING') as logs:
+            response = self.client.post(
+                reverse('monitoring:threshold_settings'),
+                {
+                    'ph_normal_min': '6.5',
+                    'ph_normal_max': '8.5',
+                    'ph_danger_min': '6.0',
+                    'ph_danger_max': '9.0',
+                    'tds_normal_max': '250',
+                    'tds_danger_max': '500',
+                    'turbidity_normal_max': '1',
+                    'turbidity_danger_max': '5',
+                    'battery_warning_percent': '30',
+                    'battery_critical_percent': '15',
+                    'battery_empty_voltage': '11.8',
+                    'battery_full_voltage': '12.7',
+                    'device_offline_seconds': '60',
+                },
+            )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(MonitoringThreshold.objects.get().tds_normal_max, 250)
+        self.assertIn('Firebase is not configured', logs.output[0])
+        warning_message.assert_not_called()
+        write_path.assert_called_once()
+
     @patch('monitoring.views._sync_thresholds_from_firebase', return_value=None)
     @patch('iot.firebase_client.write_path')
     def test_lowering_threshold_alerts_on_latest_reading(self, write_path, _sync):
