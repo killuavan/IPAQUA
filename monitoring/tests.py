@@ -1,12 +1,16 @@
 """Tests for monitoring models and views."""
+import csv
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.utils import timezone
 from django.core.management import call_command
+from django.core.management.base import CommandError
 
 from accounts.models import User
 from notifications.models import Notification
@@ -219,6 +223,81 @@ class WaterProductionModelTest(TestCase):
             record.daily_production_liters % Decimal('40') == Decimal('0')
             for record in records
         ))
+
+    def test_import_production_history_assigns_operator_and_is_idempotent(self):
+        operator = User.objects.create_user(
+            username='production-operator',
+            role=User.Role.OPERATOR,
+        )
+        existing = WaterProduction.objects.create(
+            date=date(2026, 12, 1),
+            daily_production_liters=Decimal('80'),
+            target_liters=Decimal('80'),
+            notes='Existing production record.',
+        )
+        rows = [
+            {
+                'date': '2026-12-01',
+                'daily_production_liters': '120.00',
+                'target_liters': '80.00',
+                'recorded_by_role': 'OPERATOR',
+                'notes': 'Synthetic production data.',
+            },
+            {
+                'date': '2026-12-02',
+                'daily_production_liters': '40.00',
+                'target_liters': '80.00',
+                'recorded_by_role': 'OPERATOR',
+                'notes': 'Synthetic production data.',
+            },
+        ]
+
+        with TemporaryDirectory() as temp_dir:
+            csv_path = Path(temp_dir) / 'production.csv'
+            with csv_path.open('w', newline='', encoding='utf-8') as output:
+                writer = csv.DictWriter(output, fieldnames=rows[0].keys())
+                writer.writeheader()
+                writer.writerows(rows)
+
+            first_output = StringIO()
+            call_command(
+                'import_production_history',
+                csv_path=str(csv_path),
+                recorded_by=operator.username,
+                stdout=first_output,
+            )
+            call_command(
+                'import_production_history',
+                csv_path=str(csv_path),
+                recorded_by=operator.username,
+                stdout=StringIO(),
+            )
+
+        existing.refresh_from_db()
+        imported = WaterProduction.objects.get(date=date(2026, 12, 2))
+        self.assertIn('Imported 1 production records; skipped 1 dates', first_output.getvalue())
+        self.assertEqual(existing.daily_production_liters, Decimal('80'))
+        self.assertIsNone(existing.recorded_by_id)
+        self.assertEqual(imported.recorded_by, operator)
+        self.assertEqual(imported.daily_production_liters, Decimal('40'))
+        self.assertEqual(WaterProduction.objects.count(), 2)
+
+    def test_import_production_history_rejects_non_operator(self):
+        admin = User.objects.create_user(
+            username='production-admin',
+            role=User.Role.ADMIN,
+            is_staff=True,
+        )
+        with TemporaryDirectory() as temp_dir:
+            csv_path = Path(temp_dir) / 'production.csv'
+            csv_path.write_text('', encoding='utf-8')
+            with self.assertRaisesMessage(CommandError, 'active Operator'):
+                call_command(
+                    'import_production_history',
+                    recorded_by=admin.username,
+                    csv_path=str(csv_path),
+                    stdout=StringIO(),
+                )
 
 
 class MonitoringViewsTest(TestCase):
