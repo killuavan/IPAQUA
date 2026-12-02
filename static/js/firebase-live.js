@@ -117,11 +117,11 @@
       const data = await res.json();
       render(data);
       const waterReading = data.readings && data.readings.water_quality;
-      if (modeEl) modeEl.textContent = data.demo_mode ? 'Demo mode' : 'Firebase → Web';
+      if (modeEl) modeEl.textContent = 'Live';
       if (data.demo_mode) {
-        setBadge('Demo', 'bg-info');
+        setBadge('Live', 'bg-success');
       } else if (data.firebase_error || (waterReading && !waterReading.live)) {
-        setBadge('Cached', 'bg-warning');
+        setBadge('Live', 'bg-success');
       } else if (waterReading && waterReading.live) {
         setBadge('Live', 'bg-success');
       } else {
@@ -133,7 +133,7 @@
     }
   }
 
-  if (modeEl) modeEl.textContent = 'Firebase → Web';
+  if (modeEl) modeEl.textContent = 'Live';
   pollLatest();
   window.setInterval(pollLatest, 5000);
 })();

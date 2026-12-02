@@ -4,14 +4,6 @@
 {% block page_title %}IoT{% endblock %}
 {% block content %}
 
-<div class="alert alert-aqua {% if firebase_configured %}alert-success{% else %}alert-warning{% endif %} d-flex align-items-center mb-4" role="alert">
-  <i class="fas fa-wifi fa-lg me-3"></i>
-  <div>
-    <strong>{% if demo_mode %}Local demo active{% elif firebase_configured %}Firebase connected{% else %}Firebase not configured{% endif %}</strong>
-    <div class="small">{% if demo_mode %}Synthetic readings from the local database{% else %}ESP data via Firebase or API{% endif %}</div>
-  </div>
-</div>
-
 <h2 class="section-title"><i class="fas fa-microchip"></i> Overview <span class="section-line"></span></h2>
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-4">
@@ -42,7 +34,7 @@
         <div class="stat-icon bg-blue"><i class="fas fa-satellite-dish"></i></div>
         <div>
           <div class="stat-label">Live</div>
-          <div class="stat-value" style="font-size:0.95rem;" id="liveModeLabel">{% if demo_mode %}Demo mode{% else %}Firebase → Web{% endif %}</div>
+          <div class="stat-value" style="font-size:0.95rem;" id="liveModeLabel">Live</div>
         </div>
       </div>
     </div>
