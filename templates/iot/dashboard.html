@@ -14,7 +14,7 @@
 
 <h2 class="section-title"><i class="fas fa-microchip"></i> Overview <span class="section-line"></span></h2>
 <div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
+  <div class="col-6 col-lg-4">
     <div class="stat-card">
       <div class="d-flex align-items-center gap-3">
         <div class="stat-icon bg-aqua"><i class="fas fa-microchip"></i></div>
@@ -25,7 +25,7 @@
       </div>
     </div>
   </div>
-  <div class="col-6 col-lg-3">
+  <div class="col-6 col-lg-4">
     <div class="stat-card">
       <div class="d-flex align-items-center gap-3">
         <div class="stat-icon bg-green"><i class="fas fa-signal"></i></div>
@@ -36,26 +36,13 @@
       </div>
     </div>
   </div>
-  <div class="col-6 col-lg-3">
+  <div class="col-6 col-lg-4">
     <div class="stat-card">
       <div class="d-flex align-items-center gap-3">
         <div class="stat-icon bg-blue"><i class="fas fa-satellite-dish"></i></div>
         <div>
           <div class="stat-label">Live</div>
-          <div class="stat-value" style="font-size:0.95rem;" id="liveModeLabel">{% if demo_mode %}Cached{% else %}Firebase → Web{% endif %}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="stat-card">
-      <div class="d-flex align-items-center gap-3">
-        <div class="stat-icon bg-orange"><i class="fas fa-sync"></i></div>
-        <div>
-          <div class="stat-label">Last sync</div>
-          <div class="stat-value" style="font-size:0.95rem;">
-            {% if demo_mode and demo_updated_at %}{{ demo_updated_at|timesince }} ago{% elif recent_logs %}{{ recent_logs.0.started_at|timesince }} ago{% else %}—{% endif %}
-          </div>
+          <div class="stat-value" style="font-size:0.95rem;" id="liveModeLabel">{% if demo_mode %}Demo mode{% else %}Firebase → Web{% endif %}</div>
         </div>
       </div>
     </div>
@@ -65,12 +52,6 @@
 <div class="card card-aqua mb-4">
   <div class="card-body py-3">
     <div class="d-flex flex-wrap gap-2">
-      <form method="post" action="{% url 'iot:sync_now' %}">{% csrf_token %}
-        <button class="btn btn-primary" type="submit"><i class="fas fa-sync me-1"></i>Sync</button>
-      </form>
-      <form method="post" action="{% url 'iot:demo_ingest' %}">{% csrf_token %}
-        <button class="btn btn-outline-primary" type="submit"><i class="fas fa-flask me-1"></i>Use demo data</button>
-      </form>
       <a href="{% url 'iot:device_list' %}" class="btn btn-outline-secondary">
         <i class="fas fa-list me-1"></i>Devices
       </a>
@@ -84,7 +65,7 @@
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-lg-6">
+  <div class="col-12">
     <div class="card card-aqua h-100">
       <div class="card-header">
         <span><i class="fas fa-satellite-dish me-2"></i>Live snapshot</span>
@@ -148,35 +129,6 @@
         </div>
         <div class="alert alert-danger py-2 mt-3 mb-0 d-none" id="liveWaterAlert" role="alert"></div>
         <pre id="liveSnapshot" class="mb-0 p-3 rounded small" style="background:#f7fbfd;border:1px solid var(--border-color);max-height:280px;overflow:auto;">Waiting for data…</pre>
-      </div>
-    </div>
-  </div>
-  <div class="col-lg-6">
-    <div class="card card-aqua h-100">
-      <div class="card-header">
-        <span><i class="fas fa-microchip me-2"></i>Devices</span>
-      </div>
-      <div class="card-body p-0">
-        <div class="table-responsive">
-          <table class="table table-aqua mb-0">
-            <thead><tr><th>Name</th><th>Status</th><th>Last seen</th></tr></thead>
-            <tbody>
-              {% for d in devices %}
-              <tr>
-                <td class="fw-semibold">{{ d.name }}</td>
-                <td>
-                  {% if d.status == 'ONLINE' %}<span class="badge badge-normal rounded-pill">Online</span>
-                  {% elif d.status == 'ERROR' %}<span class="badge badge-critical rounded-pill">Error</span>
-                  {% else %}<span class="badge bg-secondary rounded-pill">{{ d.get_status_display }}</span>{% endif %}
-                </td>
-                <td class="small text-muted">{% if d.last_seen %}{{ d.last_seen|timesince }} ago{% else %}—{% endif %}</td>
-              </tr>
-              {% empty %}
-              <tr><td colspan="3" class="text-center text-muted py-4">No devices</td></tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
       </div>
     </div>
   </div>

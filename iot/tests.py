@@ -10,7 +10,7 @@ from accounts.models import User
 from monitoring.models import WaterQuality, WaterTank
 from notifications.models import Notification
 from solar.models import Battery, SolarSystem
-from .models import IoTDevice, SensorCalibration
+from .models import IoTDevice, SensorCalibration, SensorReadingCache
 from .services import (
     create_demo_local_ingest, ingest_payload, ingest_tank, mark_stale_devices_offline,
     pull_latest_from_firebase,
@@ -366,7 +366,41 @@ class IoTAPITest(TestCase):
         self.assertEqual(
             response.json()['readings']['water_quality']['source'], 'demo',
         )
-        self.assertTrue(all(d['status'] == IoTDevice.DeviceStatus.ONLINE for d in response.json()['devices']))
+        devices = {device['device_id']: device for device in response.json()['devices']}
+        self.assertEqual(
+            devices['esp32-demo']['status'],
+            IoTDevice.DeviceStatus.ONLINE,
+        )
+        self.assertEqual(
+            devices[self.device.device_id]['status'],
+            IoTDevice.DeviceStatus.OFFLINE,
+        )
+        pull_latest.assert_not_called()
+
+    @patch('iot.views.is_firebase_configured', return_value=True)
+    @patch('iot.views.pull_latest_from_firebase')
+    def test_dashboard_starts_in_demo_mode_without_manual_controls(
+        self, pull_latest, _configured,
+    ):
+        self.client.login(username='iotuser', password='pass12345')
+
+        response = self.client.get(reverse('iot:dashboard'))
+        live_response = self.client.get(reverse('iot:latest_live'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['demo_mode'])
+        self.assertContains(response, 'Demo mode')
+        self.assertNotContains(response, 'Last sync')
+        self.assertNotContains(response, 'Use demo data')
+        self.assertNotContains(response, '>Sync</button>')
+        self.assertNotContains(response, 'ESP32 Node')
+        self.assertNotContains(response, 'Last seen')
+        self.assertTrue(live_response.json()['demo_mode'])
+        self.assertEqual(
+            live_response.json()['readings']['water_quality']['source'],
+            'demo',
+        )
+        self.assertTrue(SensorReadingCache.objects.filter(source='demo').exists())
         pull_latest.assert_not_called()
 
     def test_adjust_sensors_hides_temperature_and_water_level(self):

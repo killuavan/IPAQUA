@@ -26,7 +26,20 @@ from .services import (
 from .firebase_client import FirebaseNotConfigured
 
 
+def _ensure_local_demo_data():
+    if (
+        not SensorReadingCache.objects.filter(source='demo').exists()
+        or not IoTDevice.objects.filter(
+            device_id='esp32-demo',
+            is_active=True,
+        ).exists()
+    ):
+        create_demo_local_ingest()
+
+
 def _local_demo_is_latest(request=None):
+    if request and request.session.get('iot_force_demo'):
+        return True
     if request and request.session.get('iot_force_firebase'):
         return False
     demo_reading = SensorReadingCache.objects.filter(source='demo').first()
@@ -38,7 +51,7 @@ def _local_demo_is_latest(request=None):
 
 def _refresh_demo_devices():
     now = timezone.now()
-    IoTDevice.objects.filter(is_active=True).update(
+    IoTDevice.objects.filter(device_id='esp32-demo', is_active=True).update(
         status=IoTDevice.DeviceStatus.ONLINE,
         last_seen=now,
         updated_at=now,
@@ -47,11 +60,11 @@ def _refresh_demo_devices():
 
 @login_required
 def iot_dashboard(request):
-    demo_mode = _local_demo_is_latest(request)
-    if demo_mode:
-        _refresh_demo_devices()
-    else:
-        mark_stale_devices_offline()
+    _ensure_local_demo_data()
+    request.session['iot_force_demo'] = True
+    request.session.pop('iot_force_firebase', None)
+    demo_mode = True
+    _refresh_demo_devices()
     devices = IoTDevice.objects.all()
     recent_logs = FirebaseSyncLog.objects.all()[:10]
     online = devices.filter(status=IoTDevice.DeviceStatus.ONLINE).count()
@@ -76,6 +89,7 @@ def iot_dashboard(request):
 @require_POST
 def sync_now(request):
     request.session['iot_force_firebase'] = True
+    request.session.pop('iot_force_demo', None)
     log = sync_from_firebase(user=request.user)
     if log.status == FirebaseSyncLog.SyncStatus.SUCCESS:
         messages.success(request, log.message)
@@ -93,6 +107,7 @@ def sync_now(request):
 def demo_ingest(request):
     results = create_demo_local_ingest()
     request.session['iot_force_firebase'] = False
+    request.session['iot_force_demo'] = True
     _refresh_demo_devices()
     messages.success(
         request,

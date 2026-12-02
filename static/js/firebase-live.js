@@ -117,9 +117,9 @@
       const data = await res.json();
       render(data);
       const waterReading = data.readings && data.readings.water_quality;
-      if (modeEl) modeEl.textContent = data.demo_mode ? 'Cached' : 'Firebase → Web';
+      if (modeEl) modeEl.textContent = data.demo_mode ? 'Demo mode' : 'Firebase → Web';
       if (data.demo_mode) {
-        setBadge('Live', 'bg-success');
+        setBadge('Demo', 'bg-info');
       } else if (data.firebase_error || (waterReading && !waterReading.live)) {
         setBadge('Cached', 'bg-warning');
       } else if (waterReading && waterReading.live) {
