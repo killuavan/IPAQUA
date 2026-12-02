@@ -28,9 +28,6 @@
     <a href="{% url 'solar:battery_list' %}" class="nav-link {% if 'battery' in request.resolver_match.url_name %}active{% endif %}">
       <i class="fas fa-battery-three-quarters"></i> Battery
     </a>
-    <a href="{% url 'monitoring:pump_list' %}" class="nav-link {% if 'pump' in request.resolver_match.url_name %}active{% endif %}">
-      <i class="fas fa-cogs"></i> Pumps
-    </a>
     <a href="{% url 'monitoring:production_list' %}" class="nav-link {% if 'production' in request.resolver_match.url_name %}active{% endif %}">
       <i class="fas fa-chart-area"></i> Production
     </a>
