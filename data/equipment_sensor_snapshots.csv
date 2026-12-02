@@ -1,0 +1,6 @@
+captured_at,equipment_type,measurements_json,data_origin
+2026-12-01T12:38:46.762946+00:00,battery,"{""capacity_ah"": ""200.00"", ""charging_status"": ""CHARGING"", ""cycle_count"": 312, ""health_percent"": ""94.00"", ""percentage"": ""85.00"", ""status"": ""NORMAL"", ""temperature"": ""28.50"", ""voltage"": ""14.40""}",UNVERIFIED
+2026-12-01T17:22:00.174188+00:00,tank,"{""capacity_liters"": ""40.00"", ""current_level_percent"": ""0.00"", ""current_volume_liters"": ""0.00"", ""status"": ""EMPTY""}",UNVERIFIED
+2026-12-01T12:38:46.809943+00:00,tank,"{""capacity_liters"": ""500.00"", ""current_level_percent"": ""68.00"", ""current_volume_liters"": ""340.00"", ""status"": ""NORMAL""}",UNVERIFIED
+2026-07-22T08:29:54.233694+00:00,tank,"{""capacity_liters"": ""2000.00"", ""current_level_percent"": ""72.00"", ""current_volume_liters"": ""1440.00"", ""status"": ""NORMAL""}",UNVERIFIED
+2026-12-01T12:38:46.841940+00:00,pump,"{""flow_status"": ""ON"", ""power_consumption"": ""180.00"", ""pump_status"": ""ON"", ""runtime_hours"": ""124110.00"", ""system_pressure"": ""2.90"", ""uv_sterilizer_status"": ""ON""}",UNVERIFIED
