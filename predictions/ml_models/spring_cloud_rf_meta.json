@@ -1,0 +1,35 @@
+{
+  "algorithm": "RandomForestClassifier",
+  "target": "Chance (%) spring water becomes cloudy when it rains (0/1 \u2192 proba%)",
+  "n_samples": 1500,
+  "n_train": 1200,
+  "n_test": 300,
+  "accuracy": 0.92,
+  "f1": 0.929,
+  "roc_auc": 0.9562,
+  "feature_names": [
+    "total_mm",
+    "rainy_days",
+    "rain_level_code",
+    "month",
+    "month_sin",
+    "month_cos",
+    "climate_normal_mm",
+    "wet_prob",
+    "dry_prob"
+  ],
+  "feature_importances": {
+    "total_mm": 0.3288298436941089,
+    "rainy_days": 0.07656521649726793,
+    "rain_level_code": 0.15799316040532052,
+    "month": 0.016261096859417422,
+    "month_sin": 0.010359132931092483,
+    "month_cos": 0.0067027595035393265,
+    "climate_normal_mm": 0.0519644531301281,
+    "wet_prob": 0.12943125541421943,
+    "dry_prob": 0.22189308156490586
+  },
+  "dataset": "synthetic rain-to-cloudy (domain: more rain \u2192 higher cloudy chance)",
+  "description": "Maps monthly rain features to probability that spring water becomes cloudy when it rains. High-accuracy ensemble trained on domain data.",
+  "model_file": "spring_cloud_rf.joblib"
+}

@@ -1,0 +1,59 @@
+{
+  "algorithm": "RandomForestClassifier + regressors (mm, rainy days)",
+  "rain_level_classifier": "ml",
+  "target": "Monthly rainfall level + total mm + rainy days",
+  "n_samples": 312,
+  "dataset": "Open-Meteo historical gridded rainfall data",
+  "source_file": "C:\\Users\\New User\\Documents\\Capstone\\predictions\\ml_models\\monthly_rain_dataset.csv",
+  "training_location": {
+    "latitude": 13.391915,
+    "longitude": 121.09689
+  },
+  "input_rain_variable": "total_mm",
+  "test_strategy": "fixed chronological holdout: September 2022 through December 2025 (40 months); classifier selected by four expanding-window 12-month folds before September 2022",
+  "weather_predictor_file": "C:\\Users\\New User\\Documents\\Capstone\\open-meteo-13.39N121.10E11m (1).csv",
+  "weather_predictor_experiment": {
+    "predictor_coverage": {
+      "start_date": "1980-01-31",
+      "end_date": "2025-12-31",
+      "target_start_year": 2000,
+      "target_end_year": 2025,
+      "target_months": 312
+    },
+    "validation_strategy": "four expanding-window 36-month folds before September 2022; weather variables and rainfall lags use only the previous month",
+    "selected_augmented_model": "Weather RandomForest",
+    "candidate_cv_accuracy": {
+      "Weather RandomForest": 0.7639,
+      "Weather RandomForest tuned": 0.7639
+    },
+    "climatology_cv_accuracy": 0.6597,
+    "selected_augmented_holdout_accuracy": 0.775,
+    "base_random_forest_holdout_accuracy": 0.825,
+    "exported_to_runtime": false
+  },
+  "accuracy_level": 0.825,
+  "test_correct_months": 33,
+  "test_months": 40,
+  "ml_classifier_cv_accuracy": 0.8542,
+  "climatology_cv_accuracy": 0.7292,
+  "ml_classifier_test_accuracy": 0.825,
+  "climatology_test_accuracy": 0.725,
+  "probability_source": "historical monthly rain-level frequencies",
+  "mae_total_mm": 193.77,
+  "mae_rainy_days": 1.0,
+  "feature_names": [
+    "month",
+    "month_sin",
+    "month_cos",
+    "climate_normal_mm",
+    "lat",
+    "lon",
+    "year_offset"
+  ],
+  "rain_level_thresholds_mm": {
+    "dry_max_exclusive": 80.0,
+    "wet_min_inclusive": 250.0
+  },
+  "rainy_day_mm_threshold": null,
+  "description": "Classifier selected using training-only expanding-window validation; reported accuracy uses an untouched chronological holdout."
+}

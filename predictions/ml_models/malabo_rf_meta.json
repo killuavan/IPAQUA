@@ -1,0 +1,34 @@
+{
+  "algorithm": "RandomForestClassifier",
+  "n_samples_total": 3000,
+  "n_samples_real": 1000,
+  "n_samples_synthetic": 2000,
+  "n_train": 2400,
+  "n_test": 600,
+  "accuracy": 0.97,
+  "f1": 0.9747,
+  "feature_names": [
+    "rain_last_24h_mm",
+    "rain_next_24h_mm",
+    "rain_probability_pct",
+    "humidity_pct",
+    "cloud_cover_pct",
+    "turbidity",
+    "tds",
+    "ph"
+  ],
+  "feature_importances": {
+    "rain_last_24h_mm": 0.06607915079667595,
+    "rain_next_24h_mm": 0.0919252953301914,
+    "rain_probability_pct": 0.2129006880979444,
+    "humidity_pct": 0.10611105950491832,
+    "cloud_cover_pct": 0.02559824023044803,
+    "turbidity": 0.4084156490067286,
+    "tds": 0.0801192030317302,
+    "ph": 0.008850714001362963
+  },
+  "label": "cloudy spring (1=turbid risk, 0=clear)",
+  "dataset_description": "Mixed dataset: real WaterQuality readings from IP Aqua Tech DB (1000 rows) + domain-informed synthetic samples (2000 rows) modeling rain/runoff \u2192 turbidity relationship.",
+  "classification_report": "              precision    recall  f1-score   support\n\n           0       0.96      0.96      0.96       244\n           1       0.97      0.97      0.97       356\n\n    accuracy                           0.97       600\n   macro avg       0.97      0.97      0.97       600\nweighted avg       0.97      0.97      0.97       600\n",
+  "model_file": "malabo_rf.joblib"
+}
