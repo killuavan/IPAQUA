@@ -1,11 +1,14 @@
 """Report generation tests."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
+from io import BytesIO
+from openpyxl import load_workbook
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.utils import timezone
 from accounts.models import User
 from monitoring.models import StatusChoices, WaterProduction, WaterQuality
+from solar.models import SolarSystem
 from .utils import gather_report_data, generate_pdf, generate_excel
 
 
@@ -32,6 +35,64 @@ class ReportUtilsTest(TestCase):
         self.assertEqual(len(data['production']['records']), 1)
         self.assertEqual(data['water_quality']['count'], 1)
         self.assertEqual(data['water_quality']['critical'], 1)
+
+    def test_exports_include_all_sensor_rows_within_selected_dates(self):
+        report_date = date(2026, 10, 1)
+        first_reading_at = timezone.make_aware(datetime(2026, 10, 1))
+        WaterQuality.objects.bulk_create([
+            WaterQuality(
+                ph='7.00',
+                tds='120.00',
+                turbidity='0.50',
+                temperature='25.00',
+                flow_rate='10.00',
+                water_pressure='2.50',
+                water_level='70.00',
+                recorded_at=first_reading_at + timedelta(minutes=index),
+            )
+            for index in range(101)
+        ])
+        WaterQuality.objects.create(
+            ph='7.00',
+            tds='120.00',
+            turbidity='0.50',
+            temperature='25.00',
+            flow_rate='10.00',
+            water_pressure='2.50',
+            water_level='70.00',
+            recorded_at=first_reading_at + timedelta(days=1),
+        )
+        SolarSystem.objects.create(
+            panel_voltage='24.00',
+            panel_current='5.00',
+            power_output='120.00',
+            recorded_at=first_reading_at,
+        )
+        SolarSystem.objects.create(
+            panel_voltage='24.00',
+            panel_current='5.00',
+            power_output='120.00',
+            recorded_at=first_reading_at + timedelta(days=1),
+        )
+
+        data = gather_report_data(report_date, report_date)
+
+        self.assertEqual(data['water_quality']['count'], 101)
+        self.assertEqual(len(data['water_quality']['records']), 101)
+        self.assertEqual(data['solar']['readings'], 1)
+        self.assertEqual(
+            {timezone.localtime(record.recorded_at).date() for record in data['solar']['records']},
+            {report_date},
+        )
+        pdf = generate_pdf(data, 'Selected Date Range')
+        self.assertTrue(pdf.startswith(b'%PDF'))
+
+        workbook = load_workbook(BytesIO(generate_excel(data, 'Selected Date Range')))
+        try:
+            self.assertEqual(workbook['Water Quality'].max_row, 102)
+            self.assertEqual(workbook['Solar'].max_row, 2)
+        finally:
+            workbook.close()
 
     def test_gather_and_pdf(self):
         today = date.today()

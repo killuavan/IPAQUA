@@ -55,7 +55,7 @@ def gather_report_data(start_date, end_date):
             'avg_temperature': average(water_quality, 'temperature'),
             'critical': sum(record.status == StatusChoices.CRITICAL for record in water_quality),
             'warning': sum(record.status == StatusChoices.WARNING for record in water_quality),
-            'records': water_quality[:100],
+            'records': water_quality,
         },
         'production': {
             'total_liters': production_total,
@@ -107,6 +107,7 @@ def generate_pdf(data, title):
     from reportlab.lib.units import cm
     from reportlab.platypus import (
         SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable,
+        LongTable,
     )
 
     buffer = io.BytesIO()
@@ -142,6 +143,28 @@ def generate_pdf(data, title):
     ))
     story.append(Spacer(1, 12))
 
+    def append_detail_table(heading, headers, rows, col_widths):
+        story.append(Paragraph(heading, styles['AquaHead']))
+        if not rows:
+            story.append(Paragraph('No records for the selected dates.', styles['Normal']))
+            return
+        detail_table = LongTable(
+            [headers] + rows,
+            colWidths=col_widths,
+            repeatRows=1,
+        )
+        detail_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0a4d68')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#e8f7fa')]),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(detail_table)
+
     # Water Quality
     wq = data['water_quality']
     story.append(Paragraph('Water Quality Summary', styles['AquaHead']))
@@ -165,6 +188,25 @@ def generate_pdf(data, title):
         ('PADDING', (0, 0), (-1, -1), 6),
     ]))
     story.append(wq_table)
+    append_detail_table(
+        'Water Quality Records',
+        ['Date/Time', 'pH', 'TDS', 'Turbidity', 'Temp', 'Flow', 'Pressure', 'Level', 'Status'],
+        [
+            [
+                timezone.localtime(record.recorded_at).strftime('%Y-%m-%d %H:%M'),
+                _fmt(record.ph),
+                _fmt(record.tds),
+                _fmt(record.turbidity),
+                _fmt(record.temperature),
+                _fmt(record.flow_rate),
+                _fmt(record.water_pressure),
+                _fmt(record.water_level),
+                str(record.status),
+            ]
+            for record in wq['records']
+        ],
+        [3.0 * cm, 1.3 * cm, 1.5 * cm, 1.6 * cm, 1.3 * cm, 1.3 * cm, 1.5 * cm, 1.3 * cm, 1.6 * cm],
+    )
 
     # Production
     prod = data['production']
@@ -185,6 +227,19 @@ def generate_pdf(data, title):
         ('PADDING', (0, 0), (-1, -1), 6),
     ]))
     story.append(prod_table)
+    append_detail_table(
+        'Daily Production Records',
+        ['Date', 'Produced (L)', 'Target (L)'],
+        [
+            [
+                record.date.isoformat(),
+                _fmt(record.daily_production_liters),
+                _fmt(record.target_liters),
+            ]
+            for record in prod['records']
+        ],
+        [5 * cm, 5 * cm, 5 * cm],
+    )
 
     # Solar
     sol = data['solar']
@@ -205,6 +260,22 @@ def generate_pdf(data, title):
         ('PADDING', (0, 0), (-1, -1), 6),
     ]))
     story.append(sol_table)
+    append_detail_table(
+        'Solar Reading Records',
+        ['Date/Time', 'Voltage (V)', 'Current (A)', 'Power (W)', 'Consumption (W)', 'Status'],
+        [
+            [
+                timezone.localtime(record.recorded_at).strftime('%Y-%m-%d %H:%M'),
+                _fmt(record.panel_voltage),
+                _fmt(record.panel_current),
+                _fmt(record.power_output),
+                _fmt(record.power_consumption),
+                str(record.status),
+            ]
+            for record in sol['records']
+        ],
+        [3.2 * cm, 2.4 * cm, 2.4 * cm, 2.6 * cm, 2.8 * cm, 2.4 * cm],
+    )
 
     # Maintenance & Alerts
     maint = data['maintenance']
@@ -329,7 +400,11 @@ def generate_excel(data, title):
         cell.fill = header_fill
         cell.font = header_font
     for row_i, rec in enumerate(data['water_quality']['records'], 2):
-        ws3.cell(row=row_i, column=1, value=rec.recorded_at.strftime('%Y-%m-%d %H:%M'))
+        ws3.cell(
+            row=row_i,
+            column=1,
+            value=timezone.localtime(rec.recorded_at).strftime('%Y-%m-%d %H:%M'),
+        )
         ws3.cell(row=row_i, column=2, value=float(rec.ph))
         ws3.cell(row=row_i, column=3, value=float(rec.tds))
         ws3.cell(row=row_i, column=4, value=float(rec.turbidity))
@@ -338,6 +413,30 @@ def generate_excel(data, title):
         ws3.cell(row=row_i, column=7, value=float(rec.water_pressure))
         ws3.cell(row=row_i, column=8, value=float(rec.water_level))
         ws3.cell(row=row_i, column=9, value=rec.status)
+
+    # Solar detail
+    ws4 = wb.create_sheet('Solar')
+    headers = [
+        'Date/Time', 'Panel Voltage (V)', 'Panel Current (A)', 'Power Output (W)',
+        'Power Consumption (W)', 'Status',
+    ]
+    for col, header in enumerate(headers, 1):
+        cell = ws4.cell(row=1, column=col, value=header)
+        cell.fill = header_fill
+        cell.font = header_font
+    for row_i, rec in enumerate(data['solar']['records'], 2):
+        ws4.cell(
+            row=row_i,
+            column=1,
+            value=timezone.localtime(rec.recorded_at).strftime('%Y-%m-%d %H:%M'),
+        )
+        ws4.cell(row=row_i, column=2, value=float(rec.panel_voltage))
+        ws4.cell(row=row_i, column=3, value=float(rec.panel_current))
+        ws4.cell(row=row_i, column=4, value=float(rec.power_output))
+        ws4.cell(row=row_i, column=5, value=float(rec.power_consumption))
+        ws4.cell(row=row_i, column=6, value=rec.status)
+    for col, width in enumerate((20, 20, 20, 20, 24, 16), 1):
+        ws4.column_dimensions[chr(64 + col)].width = width
 
     buffer = io.BytesIO()
     wb.save(buffer)
