@@ -1,0 +1,145 @@
+[
+  {
+    "year": 2026,
+    "month": 7,
+    "created_at": "2026-07-23T04:29:54.433963+00:00",
+    "location_name": "Metro Manila, Philippines",
+    "latitude": 14.5995,
+    "longitude": 120.9842,
+    "climate_normal_mm": 350.0,
+    "predicted_total_mm": 345.9,
+    "predicted_rainy_days": 26,
+    "rain_level": "WET",
+    "will_be_rainy_month": true,
+    "spring_dirt_probability_pct": 96.0,
+    "spring_dirt_risk_level": "CRITICAL",
+    "predicted_dirty_spring": true,
+    "dirt_reasons": [
+      "ML (RandomForest) chance spring becomes cloudy when it rains: ~96%.",
+      "Cloud ML train accuracy: 0.85.",
+      "Heavy rain expected this month (~346 mm) – higher chance spring water becomes cloudy.",
+      "Estimated rainy days: ~26."
+    ],
+    "method": "hybrid_ml_monthly",
+    "summary": "July 2026: WET (~346 mm, ~26 rainy days). Chance spring becomes cloudy when it rains: ~96%.",
+    "recommendations": [
+      "Higher chance of cloudy spring water when it rains – prepare pre-filters.",
+      "Monitor turbidity after rain events.",
+      "Reduce high production if the source becomes very turbid."
+    ]
+  },
+  {
+    "year": 2026,
+    "month": 8,
+    "created_at": "2026-07-23T05:26:56.913040+00:00",
+    "location_name": "Metro Manila, Philippines",
+    "latitude": 14.5995,
+    "longitude": 120.9842,
+    "climate_normal_mm": 353.8,
+    "predicted_total_mm": 363.8,
+    "predicted_rainy_days": 28,
+    "rain_level": "WET",
+    "will_be_rainy_month": true,
+    "spring_dirt_probability_pct": 96.0,
+    "spring_dirt_risk_level": "CRITICAL",
+    "predicted_dirty_spring": true,
+    "dirt_reasons": [
+      "ML (RandomForest) chance spring becomes cloudy when it rains: ~96%.",
+      "Cloud ML train accuracy: 0.92.",
+      "Heavy rain expected this month (~364 mm) – higher chance spring water becomes cloudy.",
+      "Estimated rainy days: ~28."
+    ],
+    "method": "hybrid_ml_monthly",
+    "summary": "August 2026: WET (~364 mm, ~28 rainy days). Chance spring becomes cloudy when it rains: ~96%.",
+    "recommendations": [
+      "Higher chance of cloudy spring water when it rains – prepare pre-filters.",
+      "Monitor turbidity after rain events.",
+      "Reduce high production if the source becomes very turbid."
+    ]
+  },
+  {
+    "year": 2026,
+    "month": 9,
+    "created_at": "2026-08-23T18:41:30.911733+00:00",
+    "location_name": "Metro Manila, Philippines",
+    "latitude": 14.5995,
+    "longitude": 120.9842,
+    "climate_normal_mm": 357.6,
+    "predicted_total_mm": 339.2,
+    "predicted_rainy_days": 26,
+    "rain_level": "WET",
+    "will_be_rainy_month": true,
+    "spring_dirt_probability_pct": 96.0,
+    "spring_dirt_risk_level": "CRITICAL",
+    "predicted_dirty_spring": true,
+    "dirt_reasons": [
+      "ML (RandomForest) chance spring becomes cloudy when it rains: ~96%.",
+      "Cloud ML train accuracy: 0.92.",
+      "Heavy rain expected this month (~339 mm) – higher chance spring water becomes cloudy.",
+      "Estimated rainy days: ~26."
+    ],
+    "method": "hybrid_ml_monthly",
+    "summary": "September 2026: WET (~339 mm, ~26 rainy days). Chance spring becomes cloudy when it rains: ~96%.",
+    "recommendations": [
+      "Higher chance of cloudy spring water when it rains – prepare pre-filters.",
+      "Monitor turbidity after rain events.",
+      "Reduce high production if the source becomes very turbid."
+    ]
+  },
+  {
+    "year": 2026,
+    "month": 10,
+    "created_at": "2026-09-14T18:19:37.728365+00:00",
+    "location_name": "Metro Manila, Philippines",
+    "latitude": 14.5995,
+    "longitude": 120.9842,
+    "climate_normal_mm": 220.0,
+    "predicted_total_mm": 220.0,
+    "predicted_rainy_days": 18,
+    "rain_level": "MODERATE",
+    "will_be_rainy_month": true,
+    "spring_dirt_probability_pct": 92.4,
+    "spring_dirt_risk_level": "CRITICAL",
+    "predicted_dirty_spring": true,
+    "dirt_reasons": [
+      "ML (RandomForest) chance spring becomes cloudy when it rains: ~92%.",
+      "Cloud ML train accuracy: 0.92.",
+      "Moderate rain (~220 mm) – some chance of cloudy spring after downpours.",
+      "Estimated rainy days: ~18."
+    ],
+    "method": "climate_heuristic_fallback",
+    "summary": "October 2026: MODERATE (~220 mm, ~18 rainy days). Chance spring becomes cloudy when it rains: ~92%.",
+    "recommendations": [
+      "Higher chance of cloudy spring water when it rains – prepare pre-filters.",
+      "Monitor turbidity after rain events.",
+      "Reduce high production if the source becomes very turbid."
+    ]
+  },
+  {
+    "year": 2026,
+    "month": 11,
+    "created_at": "2026-10-17T14:17:05.693764+00:00",
+    "location_name": "Metro Manila, Philippines",
+    "latitude": 14.5995,
+    "longitude": 120.9842,
+    "climate_normal_mm": 120.0,
+    "predicted_total_mm": 120.0,
+    "predicted_rainy_days": 10,
+    "rain_level": "MODERATE",
+    "will_be_rainy_month": true,
+    "spring_dirt_probability_pct": 56.5,
+    "spring_dirt_risk_level": "HIGH",
+    "predicted_dirty_spring": true,
+    "dirt_reasons": [
+      "Moderate rain (~120 mm) – some chance of cloudy spring after downpours.",
+      "Estimated rainy days: ~10."
+    ],
+    "method": "climate_heuristic_fallback",
+    "summary": "November 2026: MODERATE (~120 mm, ~10 rainy days). Chance spring becomes cloudy when it rains: ~56%.",
+    "recommendations": [
+      "Higher chance of cloudy spring water when it rains – prepare pre-filters.",
+      "Monitor turbidity after rain events.",
+      "Reduce high production if the source becomes very turbid."
+    ]
+  }
+]

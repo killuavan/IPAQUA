@@ -101,6 +101,18 @@ python manage.py seed_data
 
 This creates demo users, water quality readings, solar logs, filters, tanks, pumps, maintenance tasks, and alerts.
 
+### Restore monthly rain prediction history
+
+After deploying the project files, run the following command on the server to
+restore the anonymized July-November 2026 predictions:
+
+```bash
+python manage.py import_monthly_rain_history
+```
+
+The import adds only months that do not already have a prediction and does not
+assign records to user accounts.
+
 ### 7. Start development server
 
 ```bash
